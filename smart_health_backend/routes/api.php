@@ -8,6 +8,7 @@ use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\AppointmentController;
+use App\Http\Controllers\ContactController;
 
 /*
 |--------------------------------------------------------------------------
@@ -61,3 +62,6 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::get('/email/confirm/{appointmentId}', [NotificationController::class, 'sendAppointmentConfirmation']);
 Route::get('/email/reminder/{appointmentId}', [NotificationController::class, 'sendAppointmentReminder']);
 Route::get('/email/test', [NotificationController::class, 'testEmail']);
+
+// Contact routes
+Route::post('/contact', [ContactController::class, 'store']);

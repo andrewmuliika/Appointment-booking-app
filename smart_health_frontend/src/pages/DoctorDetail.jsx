@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { useParams } from "react-router-dom";
+import api from "../api/api";
+import { useParams, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 
 export default function DoctorDetail() {
   const { id } = useParams(); // ✅ doctor ID from URL
+  const navigate = useNavigate();
+  const { user } = useAuth();
   const [doctor, setDoctor] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -22,7 +26,10 @@ export default function DoctorDetail() {
     axios
       .get(`http://127.0.0.1:8000/api/doctors/${id}`)
       .then((res) => {
-        setDoctor(res.data.data); // backend returns data.data
+        const doctorData = res.data.data;
+        // Debug: Log doctor structure to understand the data
+        console.log('Doctor data:', doctorData);
+        setDoctor(doctorData); // backend returns data.data
         setLoading(false);
       })
       .catch(() => {
@@ -44,21 +51,52 @@ export default function DoctorDetail() {
     e.preventDefault();
 
     try {
+      // Check if user is logged in
+      const token = localStorage.getItem("token");
+      if (!token) {
+        alert("You must be logged in to book an appointment. Please log in first.");
+        return;
+      }
+
+      // Get the correct doctor user ID
+      // The doctor object from /api/doctors/{id} has:
+      // - doctor.id = Doctor model ID (from doctors table)
+      // - doctor.user_id = User ID (from users table) - THIS IS WHAT WE NEED
+      // - doctor.user.id = Also the User ID
+      const doctorUserId = doctor.user_id || doctor.user?.id;
+      
+      if (!doctorUserId) {
+        alert("Error: Could not determine doctor ID. Please try again.");
+        console.error("Doctor object structure:", doctor);
+        return;
+      }
+
       const payload = {
         ...formData,
-        doctor_id: doctor.id,   // ✅ always correct
+        doctor_id: doctorUserId, // Use the User ID, not the Doctor model ID
         status: "pending"
       };
+      
+      console.log("Booking payload:", payload);
 
-      await axios.post(
-        "http://127.0.0.1:8000/api/appointments",
-        payload
-      );
+      // Use api instance which automatically includes the token via interceptor
+      await api.post("/appointments", payload);
 
-      alert("Appointment booked successfully!");
+      // Redirect to patient dashboard after successful booking
+      // Check user role to redirect to appropriate dashboard
+      if (user && user.role === "patient") {
+        navigate("/patient/dashboard");
+      } else {
+        // If user role is not patient, redirect to general dashboard
+        navigate("/dashboard");
+      }
     } catch (error) {
       console.error(error);
-      alert("Failed to book appointment");
+      if (error.response?.status === 401) {
+        alert("Your session has expired. Please log in again.");
+      } else {
+        alert(error.response?.data?.message || "Failed to book appointment. Please try again.");
+      }
     }
   };
 

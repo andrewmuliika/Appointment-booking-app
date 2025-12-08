@@ -94,12 +94,30 @@ class AppointmentController extends Controller
             ->orderBy('appointment_date', 'desc')
             ->get();
 
+        // Debug: Log appointment data to see what's being returned
+        foreach ($appointments as $appt) {
+            Log::info('Appointment Debug', [
+                'appointment_id' => $appt->id,
+                'doctor_id' => $appt->doctor_id,
+                'doctor_loaded' => $appt->doctor ? 'yes' : 'no',
+                'doctor_name' => $appt->doctor ? $appt->doctor->name : 'null',
+            ]);
+        }
+
         return response()->json([
             'success' => true,
             'data' => $appointments,
             'debug' => [
                 'searched_id' => $user->id,
-                'total_found' => $appointments->count()
+                'total_found' => $appointments->count(),
+                'appointments' => $appointments->map(function($appt) {
+                    return [
+                        'id' => $appt->id,
+                        'doctor_id' => $appt->doctor_id,
+                        'doctor_name' => $appt->doctor ? $appt->doctor->name : null,
+                        'doctor_loaded' => $appt->doctor ? true : false,
+                    ];
+                })
             ]
         ]);
     }

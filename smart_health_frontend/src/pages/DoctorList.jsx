@@ -1,19 +1,46 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
+import cardiologyImg from "../images/doc1.png";
+import dermatologyImg from "../images/Dermatologist.svg";
+import pediatricsImg from "../images/Pediatricians.svg";
+import orthopedicsImg from "../images/doc2.png";
+import neurologyImg from "../images/Neurologist.svg";
+import defaultDoctorImg from "../images/doc3.png";
 
 export default function DoctorList() {
   const specialityData = [
-    { speciality: "Cardiology", image: "/images/cardiology.png" },
-    { speciality: "Dermatology", image: "/images/dermatology.png" },
-    { speciality: "Pediatrics", image: "/images/pediatrics.png" },
-    { speciality: "Orthopedics", image: "/images/orthopedics.png" },
-    { speciality: "Neurology", image: "/images/neurology.png" },
+    { speciality: "Cardiology", image: cardiologyImg },
+    { speciality: "Dermatology", image: dermatologyImg },
+    { speciality: "Pediatrics", image: pediatricsImg },
+    { speciality: "Orthopedics", image: orthopedicsImg },
+    { speciality: "Neurology", image: neurologyImg },
   ];
 
   const [doctors, setDoctors] = useState([]);
   const [selectedSpeciality, setSelectedSpeciality] = useState("All");
   const [loading, setLoading] = useState(true);
+
+  const specialityImages = {
+    Cardiology: cardiologyImg,
+    Dermatology: dermatologyImg,
+    Pediatrics: pediatricsImg,
+    Orthopedics: orthopedicsImg,
+    Neurology: neurologyImg,
+  };
+
+  const getDoctorImage = (doc) => {
+    if (doc?.user?.image) return doc.user.image;
+
+    const specialityKey = (doc?.specialization ?? "").toLowerCase();
+    if (specialityKey.includes("cardio")) return specialityImages.Cardiology;
+    if (specialityKey.includes("derma")) return specialityImages.Dermatology;
+    if (specialityKey.includes("pedia")) return specialityImages.Pediatrics;
+    if (specialityKey.includes("ortho")) return specialityImages.Orthopedics;
+    if (specialityKey.includes("neuro")) return specialityImages.Neurology;
+
+    return defaultDoctorImg;
+  };
 
   useEffect(() => {
     axios
@@ -91,9 +118,9 @@ export default function DoctorList() {
               className="bg-white rounded-2xl shadow-md hover:shadow-xl transition p-5 flex flex-col"
             >
               <img
-                src={doc.user?.image ?? "/images/default-doctor.png"}
+                src={getDoctorImage(doc)}
                 className="w-full h-48 object-cover rounded-xl mb-4"
-                alt={doc.user?.name}
+                alt={doc.user?.name ?? `${doc.specialization} doctor`}
               />
 
               <h3 className="text-lg font-semibold text-gray-800">

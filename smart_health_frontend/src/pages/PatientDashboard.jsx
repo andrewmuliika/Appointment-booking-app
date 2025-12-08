@@ -9,12 +9,20 @@ const PatientDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Fetch patient appointments
+  // Fetch patient appointments - refresh when user changes or component mounts
   useEffect(() => {
     if (user && user.role === "patient") {
       fetchAppointments();
     }
   }, [user]);
+
+  // Also refresh when the component is mounted/remounted (e.g., after navigation)
+  useEffect(() => {
+    if (user && user.role === "patient") {
+      fetchAppointments();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const fetchAppointments = async () => {
     try {
@@ -46,12 +54,21 @@ const PatientDashboard = () => {
       const data = await response.json();
 
       if (data.success) {
+        // Debug: Log the raw data to see what we're getting
+        console.log("Raw appointments data:", data.data);
+        
         // Make sure each appointment has a doctor object
-        const formattedAppointments = data.data.map((appt) => ({
-          ...appt,
-          doctor: appt.doctor || { name: "Dr. Unknown" },
-        }));
+        const formattedAppointments = data.data.map((appt) => {
+          // Debug: Log each appointment to see doctor data
+          console.log("Appointment:", appt.id, "Doctor data:", appt.doctor);
+          
+          return {
+            ...appt,
+            doctor: appt.doctor || { name: "Dr. Unknown" },
+          };
+        });
 
+        console.log("Formatted appointments:", formattedAppointments);
         setAppointments(formattedAppointments);
       } else {
         setAppointments([]);
@@ -98,25 +115,7 @@ const PatientDashboard = () => {
   useEffect(() => {
     if (!user) navigate("/login");
   }, [user, navigate]);
-
-  return (
-    <div className="flex min-h-screen bg-gray-100">
-      {/* Sidebar */}
-      <aside className="w-64 bg-white shadow-md p-6">
-        <h2 className="text-2xl font-semibold mb-6">Patient Menu</h2>
-        <nav className="flex flex-col gap-4 text-gray-700">
-          <a href="#" className="hover:text-blue-600">Dashboard</a>
-          <a href="#" className="hover:text-blue-600">Appointments</a>
-          <a href="#" className="hover:text-blue-600">Profile Settings</a>
-          <button
-            onClick={handleLogout}
-            className="text-red-500 hover:text-red-600 text-left"
-          >
-            Logout
-          </button>
-        </nav>
-      </aside>
-
+  return ( <div className="flex min-h-screen bg-gray-100"> {/* Sidebar */} <aside className="w-64 bg-white shadow-md p-6"> <h2 className="text-2xl font-semibold mb-6">Patient Menu</h2> <nav className="flex flex-col gap-4 text-gray-700"> <a href="#" className="hover:text-blue-600">Dashboard</a> <a href="#" className="hover:text-blue-600">Appointments</a> <a href="#" className="hover:text-blue-600">Profile Settings</a> <button onClick={handleLogout} className="text-red-500 hover:text-red-600 text-left" > Logout </button> </nav> </aside>
       {/* Main Content */}
       <main className="flex-1 p-10">
         <div className="bg-white p-6 rounded-2xl shadow mb-6">
@@ -152,17 +151,28 @@ const PatientDashboard = () => {
                 </tr>
               </thead>
               <tbody>
-                {appointments.map((appt) => (
-                  <tr key={appt.id} className="hover:bg-gray-50">
-                    <td className="py-2 px-4 border-b">{appt.doctor?.name}</td>
-                    <td className="py-2 px-4 border-b">{formatDate(appt.appointment_date)}</td>
-                    <td className="py-2 px-4 border-b">{appt.appointment_time || "-"}</td>
-                    <td className="py-2 px-4 border-b">{appt.reason || "General Consultation"}</td>
-                    <td className={`py-2 px-4 border-b font-medium ${getStatusColor(appt.status)}`}>
-                      {appt.status ? appt.status.charAt(0).toUpperCase() + appt.status.slice(1) : "Pending"}
-                    </td>
-                  </tr>
-                ))}
+                {appointments.map((appt) => {
+                  // Debug: Log appointment data
+                  if (!appt.doctor || !appt.doctor.name) {
+                    console.warn("Appointment missing doctor data:", appt);
+                  }
+                  
+                  // Get doctor name with better fallback handling
+                  const doctorName = appt.doctor?.name || 
+                                   (appt.doctor_id ? `Doctor ID: ${appt.doctor_id}` : "Unknown Doctor");
+                  
+                  return (
+                    <tr key={appt.id} className="hover:bg-gray-50">
+                      <td className="py-2 px-4 border-b">{doctorName}</td>
+                      <td className="py-2 px-4 border-b">{formatDate(appt.appointment_date)}</td>
+                      <td className="py-2 px-4 border-b">{appt.appointment_time || "-"}</td>
+                      <td className="py-2 px-4 border-b">{appt.reason || "General Consultation"}</td>
+                      <td className={`py-2 px-4 border-b font-medium ${getStatusColor(appt.status)}`}>
+                        {appt.status ? appt.status.charAt(0).toUpperCase() + appt.status.slice(1) : "Pending"}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           )}

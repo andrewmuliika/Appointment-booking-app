@@ -9,6 +9,7 @@ import Register from './pages/Register';
 import DoctorList from "./pages/DoctorList";
 import DoctorDashboard from "./pages/DoctorDashboard";
 import DoctorDetail from "./pages/DoctorDetail";
+import ContactUs from "./pages/ContactUs";
 
 import PatientDashboard from "./pages/PatientDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
@@ -25,6 +26,7 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/doctors" element={<DoctorList />} />
+          <Route path="/contact" element={<ContactUs />} />
           
           {/* Patient routes */}
           <Route path="/doctor/:id" element={<DoctorDetail />} />

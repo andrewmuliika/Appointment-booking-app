@@ -1,5 +1,6 @@
 import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import AvatarDropdown from './AvatarDropdown'
 
 export default function ClinicHeader(){
   const loc = useLocation()
@@ -16,11 +17,14 @@ export default function ClinicHeader(){
 
         <nav className="flex items-center gap-4">
           <Link className={`px-3 py-2 rounded ${loc.pathname === '/' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-700 hover:bg-gray-100'}`} to="/">Home</Link>
-          <Link className={`px-3 py-2 rounded ${loc.pathname === '/book' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-700 hover:bg-gray-100'}`} to="/book">Book Appointment</Link>
-          <Link className={`px-3 py-2 rounded ${loc.pathname === '/dashboard' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-700 hover:bg-gray-100'}`} to="/dashboard">My Appointments</Link>
+          
+        
           <Link className={`px-3 py-2 rounded ${loc.pathname === '/register' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-700 hover:bg-gray-100'}`} to="/register">Register</Link>
           <Link className={`px-3 py-2 rounded ${loc.pathname === '/login' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-700 hover:bg-gray-100'}`} to="/doctors">Doctors</Link>
+          <Link className={`px-3 py-2 rounded ${loc.pathname === '/contact' ? 'bg-indigo-50 text-indigo-600' : 'text-gray-700 hover:bg-gray-100'}`} to="/contact">Contact</Link>
           
+          {/* Avatar Dropdown - Shows only when user is logged in */}
+          <AvatarDropdown />
         </nav>
       </div>
     </header>
